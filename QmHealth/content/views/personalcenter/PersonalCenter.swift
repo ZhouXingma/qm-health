@@ -14,6 +14,7 @@ struct PersonalCenter: View {
     @State private var showDisplaySettings = false
     @State private var showGeneralSettings = false
     @State private var showMedicineReminderSettings = false
+    @State private var showMedicalVisitReminderSettings = false
     @State private var showHelpFeedback = false
     @State private var showLogoutConfirm = false
     @State private var isLoggingOut = false
@@ -33,6 +34,7 @@ struct PersonalCenter: View {
                     showDisplaySettings: $showDisplaySettings,
                     showGeneralSettings: $showGeneralSettings,
                     showMedicineReminderSettings: $showMedicineReminderSettings,
+                    showMedicalVisitReminderSettings: $showMedicalVisitReminderSettings,
                     showHelpFeedback: $showHelpFeedback
                 )
 
@@ -64,6 +66,9 @@ struct PersonalCenter: View {
         }
         .sheet(isPresented: $showMedicineReminderSettings) {
             MedicineReminderSettingsView()
+        }
+        .sheet(isPresented: $showMedicalVisitReminderSettings) {
+            MedicalVisitReminderSettingsView()
         }
         .sheet(isPresented: $showHelpFeedback) {
             HelpFeedbackView()
@@ -160,6 +165,7 @@ struct PersonalCenter: View {
                 HomeRefreshBus.shared.triggerRefresh()
                 // 提醒数据属于账号，切账号后要按新账号重排。
                 MedicineReminder.shared.refresh()
+                MedicalVisitReminder.shared.refresh()
                 // 退出成功 + 已切换到另一个账号，给用户明确反馈
                 PopManager.shared.showSimplePop(
                     title: "退出成功",
@@ -192,8 +198,9 @@ struct PersonalCenter: View {
                 globalModel.currentUser = nil
                 globalModel.isLogin = false
                 isLoggingOut = false
-                // 已无账号登录，清掉残留的用药提醒。
+                // 已无账号登录，清掉残留的提醒。
                 MedicineReminder.shared.clearAll()
+                MedicalVisitReminder.shared.clearAll()
                 // 退出成功（无其他账号可切），给用户明确反馈
                 PopManager.shared.showSimplePop(
                     title: "退出成功",
@@ -460,6 +467,7 @@ struct SettingsSection: View {
     @Binding var showDisplaySettings: Bool
     @Binding var showGeneralSettings: Bool
     @Binding var showMedicineReminderSettings: Bool
+    @Binding var showMedicalVisitReminderSettings: Bool
     @Binding var showHelpFeedback: Bool
 
     var body: some View {
@@ -470,6 +478,14 @@ struct SettingsSection: View {
                 iconColor: Color.theme(.primary),
                 showDivider: true,
                 action: { showMedicineReminderSettings = true }
+            )
+
+            MenuItemRow(
+                icon: "calendar.badge.clock",
+                title: "就诊提醒",
+                iconColor: Color.theme(.primary),
+                showDivider: true,
+                action: { showMedicalVisitReminderSettings = true }
             )
 
             MenuItemRow(

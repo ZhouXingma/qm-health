@@ -711,6 +711,7 @@ struct CreateMedicalRecordView: View {
         BgResultNetWork<MedicalVisitAddParam, String>.post(apiUrl(MEDICALVISIT_ADD), params: param, popManager: popManager)
             .complicationHand { [onRecordCreated] (visiteId:String?) in
                 onRecordCreated?()
+                MedicalVisitReminder.shared.refresh()
                 dismiss()
             }
             .finalHandleFunc({ _ in
@@ -760,6 +761,7 @@ struct CreateMedicalRecordView: View {
         BgResultNetWork<MedicalVisitUpdateParam, Int32>.post(apiUrl(MEDICALVISIT_UPDATE), params: param, popManager: popManager)
             .complicationHand { [onRecordCreated] (response: Int32?) in
                 onRecordCreated?()
+                MedicalVisitReminder.shared.refresh()
                 dismiss()
             }
             .finalHandleFunc({ _ in

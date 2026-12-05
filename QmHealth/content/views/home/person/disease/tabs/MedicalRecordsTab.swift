@@ -52,7 +52,7 @@ struct MedicalRecordsTab: View {
                 )
             } else {
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: 8, pinnedViews: [.sectionHeaders]) {
+                    LazyVStack(spacing: 10, pinnedViews: [.sectionHeaders]) {
                         if groupedRecords.isEmpty {
                             VStack(spacing: 12) {
                                 Image(systemName: "doc.text.magnifyingglass")
@@ -213,6 +213,7 @@ struct MedicalRecordsTab: View {
             DispatchQueue.main.async {
                 self.medicalRecords.removeAll { $0.id == recordId }
                 self.groupRecordsByYear()
+                MedicalVisitReminder.shared.refresh()
             }
         }
         .responseDecodable()

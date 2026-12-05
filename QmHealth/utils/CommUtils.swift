@@ -17,6 +17,13 @@ struct CommUtils {
         ageComponents(birthday)?.year
     }
 
+    /// 总月龄：满几年 * 12 + 满几个月
+    /// - Returns: 月龄；生日为空、格式错误或晚于参照时间时返回 nil
+    static func ageMonths(_ birthday: String?, now: Date = Date()) -> Int? {
+        guard let components = ageComponents(birthday, now: now) else { return nil }
+        return (components.year ?? 0) * 12 + (components.month ?? 0)
+    }
+
     /// 生日到指定时间的年月日差值
     /// - Parameters:
     ///   - birthday: 生日字符串，格式为 "yyyy-MM-dd"

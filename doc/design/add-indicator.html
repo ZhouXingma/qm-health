@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>添加指标 · 量表方案</title>
+<style>
+  :root{
+    --bg:#F2F2F7;
+    --ink:#222222;
+    --muted:#656D78;
+    --hairline:#E1E4E8;
+    --brand:#F76B22;
+    --brand-light:#F98C53;
+    --brand-soft:rgba(247,107,34,.10);
+    --tape-ink:#6B5A47;
+    --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+    --num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 80% at 50% 0%, #232326 0%, #141416 55%, #0E0E10 100%);
+    font-family:var(--ui);
+    color:#EAEAEC;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:40px 20px;
+    min-height:100vh;
+  }
+
+  /* ---------- 外部演示控制 ---------- */
+  .demo-bar{display:flex;align-items:center;gap:6px}
+  .demo-bar__label{font-size:12px;color:#7C7C82;margin-right:4px}
+  .demo-bar button{
+    font:500 13px/1 var(--ui);
+    color:#B9B9BF;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;
+    padding:8px 14px;
+    cursor:pointer;
+    transition:background .16s ease,color .16s ease;
+  }
+  .demo-bar button:hover{background:rgba(255,255,255,.10);color:#fff}
+  .demo-bar button.on{background:rgba(247,107,34,.16);border-color:rgba(247,107,34,.38);color:#FFB086}
+  .demo-bar button:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+
+  .stage{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap;justify-content:center}
+
+  /* ---------- 手机外壳 ---------- */
+  .phone{
+    width:434px;
+    padding:11px;
+    border-radius:60px;
+    background:linear-gradient(160deg,#3A3A3E,#111113 32%,#08080A);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.08),
+      0 30px 70px rgba(0,0,0,.65),
+      0 2px 6px rgba(0,0,0,.5);
+    position:relative;
+    flex:0 0 auto;
+  }
+  .phone__island{
+    position:absolute;
+    top:20px;left:50%;transform:translateX(-50%);
+    width:112px;height:33px;border-radius:999px;
+    background:#000;z-index:5;
+  }
+  .screen{
+    position:relative;
+    width:412px;
+    height:868px;
+    border-radius:50px;
+    background:var(--bg);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    color:var(--ink);
+  }
+
+  .statusbar{
+    height:56px;
+    flex:0 0 auto;
+    display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 6px;
+    font-size:15px;font-weight:600;
+    letter-spacing:.1px;
+  }
+  .statusbar__icons{display:flex;align-items:center;gap:6px;color:#111}
+
+  /* ---------- 标题 ---------- */
+  .sheet-head{
+    flex:0 0 auto;
+    padding:8px 20px 14px;
+    text-align:center;
+  }
+  .sheet-head h1{
+    margin:0;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:.2px;
+  }
+
+  /* ---------- 时间行 ---------- */
+  .time{
+    flex:0 0 auto;
+    appearance:none;
+    border:0;
+    background:transparent;
+    width:100%;
+    display:flex;align-items:center;gap:10px;
+    padding:0 20px;
+    height:54px;
+    font:inherit;
+    color:inherit;
+    cursor:pointer;
+    border-top:1px solid transparent;
+    border-bottom:1px solid var(--hairline);
+    transition:background .15s ease;
+  }
+  .time:hover{background:rgba(0,0,0,.018)}
+  .time:active{background:rgba(0,0,0,.035)}
+  .time:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:-3px}
+  .time__label{font-size:14px;color:var(--muted)}
+  .time__value{margin-left:auto;font-size:15px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .time svg{color:#A9AEB6;flex:0 0 auto}
+
+  /* ---------- 仪表区 ---------- */
+  .instrument{
+    flex:0 0 auto;
+    padding-top:34px;
+  }
+  .readout{
+    display:flex;align-items:baseline;justify-content:center;
+    gap:7px;
+    padding:0 20px;
+    position:relative;
+  }
+  .readout__number{
+    font-family:var(--num);
+    font-size:76px;
+    line-height:1;
+    font-weight:700;
+    letter-spacing:-2.2px;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+    cursor:text;
+    border-radius:12px;
+    padding:2px 4px;
+    margin:0 -4px;
+  }
+  .readout__number:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+  .readout__unit{
+    font-size:21px;
+    font-weight:600;
+    color:var(--muted);
+    letter-spacing:.2px;
+  }
+  .readout__edit{
+    appearance:none;border:0;background:transparent;
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    color:#A9AEB6;
+    cursor:pointer;
+    align-self:center;
+    margin-left:2px;
+    transition:color .15s ease,background .15s ease;
+  }
+  .readout__edit:hover{color:var(--brand);background:var(--brand-soft)}
+  .readout__edit:focus-visible{outline:2px solid rgba(247,107,34,.55)}
+  .readout input{
+    font-family:var(--num);
+    font-size:76px;
+    line-height:1;
+    font-weight:700;
+    letter-spacing:-2.2px;
+    font-variant-numeric:tabular-nums;
+    color:var(--brand);
+    background:var(--brand-soft);
+    border:0;
+    border-radius:14px;
+    padding:2px 6px;
+    width:5.2ch;
+    text-align:center;
+    outline:none;
+  }
+  .readout__range{
+    margin-top:12px;
+    text-align:center;
+    font-size:12px;
+    color:#9AA0A8;
+    letter-spacing:.2px;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- 量尺 ---------- */
+  .tape{
+    position:relative;
+    height:136px;
+    margin-top:20px;
+    overflow:hidden;
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,95,60,.035) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg,#FBF6EC 0%,#F4EAD8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.9),
+      inset 0 -1px 0 rgba(120,95,60,.20),
+      inset 0 14px 18px -16px rgba(120,95,60,.35),
+      0 1px 2px rgba(0,0,0,.05);
+  }
+  .tape:active{cursor:grabbing}
+  .tape:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:-3px}
+  .tape__ticks{
+    position:absolute;inset:0;
+    will-change:transform;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%);
+  }
+  .tick{
+    position:absolute;bottom:0;left:0;
+    width:1px;height:11px;
+    background:rgba(107,90,71,.42);
+  }
+  .tick--medium{height:17px;background:rgba(107,90,71,.62)}
+  .tick--major{width:2px;height:27px;background:#6B5A47}
+  .tick__label{
+    position:absolute;
+    left:50%;bottom:34px;
+    transform:translateX(-50%);
+    font-family:var(--num);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.3px;
+    color:#7C6B57;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .tape__glow{
+    position:absolute;top:-24px;bottom:-24px;left:50%;
+    width:150px;transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(247,107,34,.20), rgba(247,107,34,0));
+    pointer-events:none;
+    transition:opacity .15s ease;
+    opacity:.75;
+  }
+  .tape.is-dragging .tape__glow{opacity:1}
+  .tape__needle{
+    position:absolute;top:0;bottom:0;left:50%;
+    width:2px;transform:translateX(-50%);
+    background:linear-gradient(180deg,#FF9557 0%,#F76B22 78%,#E85D17 100%);
+    border-radius:2px;
+    box-shadow:0 0 18px rgba(247,107,34,.45);
+    pointer-events:none;
+  }
+  .tape__needle::before{
+    content:"";
+    position:absolute;top:-1px;left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:7px solid transparent;
+    border-right:7px solid transparent;
+    border-top:11px solid #F76B22;
+    filter:drop-shadow(0 2px 4px rgba(247,107,34,.35));
+  }
+  .tape__needle::after{
+    content:"";
+    position:absolute;bottom:-5px;left:50%;
+    width:7px;height:7px;border-radius:50%;
+    transform:translateX(-50%);
+    background:#F76B22;
+    box-shadow:0 0 10px rgba(247,107,34,.6);
+  }
+
+  .hint{
+    margin:14px 20px 0;
+    text-align:center;
+    font-size:12px;
+    line-height:1.5;
+    color:#9AA0A8;
+  }
+
+  /* ---------- 底部操作 ---------- */
+  .actions{
+    margin-top:auto;
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:12px;
+    padding:14px 20px 30px;
+    border-top:1px solid var(--hairline);
+    background:linear-gradient(180deg, rgba(242,242,247,0), var(--bg) 26%);
+  }
+  .btn{
+    appearance:none;border:0;font-family:var(--ui);cursor:pointer;
+    border-radius:999px;height:52px;
+    transition:transform .12s ease, background .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+  .btn--ghost{
+    background:transparent;color:var(--muted);
+    font-size:16px;font-weight:500;
+    padding:0 18px;flex:0 0 auto;
+  }
+  .btn--ghost:hover{color:var(--ink)}
+  .btn--primary{
+    flex:1 1 auto;
+    background:linear-gradient(180deg,var(--brand-light),var(--brand));
+    color:#fff;
+    font-size:17px;font-weight:600;
+    letter-spacing:.3px;
+    box-shadow:0 8px 20px rgba(247,107,34,.28), 0 1px 0 rgba(255,255,255,.28) inset;
+  }
+  .btn--primary:active{box-shadow:0 4px 12px rgba(247,107,34,.24)}
+
+  /* ---------- 轻提示 ---------- */
+  .toast{
+    position:absolute;left:50%;bottom:104px;
+    transform:translate(-50%,8px);
+    background:rgba(34,34,34,.92);
+    color:#fff;
+    font-size:13px;font-weight:500;
+    padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+    z-index:9;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 说明栏 ---------- */
+  .notes{
+    width:280px;
+    padding-top:16px;
+    color:#A9A9B0;
+    font-size:13.6px;
+    line-height:1.75;
+  }
+  .notes h2{
+    margin:0 0 14px;
+    font-size:15px;
+    font-weight:600;
+    color:#F0F0F2;
+    letter-spacing:.2px;
+  }
+  .notes ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+  .notes li{padding-left:14px;position:relative}
+  .notes li::before{
+    content:"";
+    position:absolute;left:0;top:9px;
+    width:5px;height:5px;border-radius:50%;
+    background:var(--brand);
+  }
+  .notes strong{color:#E7E7EA;font-weight:600}
+  .notes .swatch{
+    display:flex;align-items:center;gap:8px;margin-top:18px;
+    font-size:12px;color:#8D8D94;
+  }
+  .notes .swatch i{
+    width:16px;height:16px;border-radius:5px;display:block;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+
+  /* ---------- 小屏适配 ---------- */
+  @media (max-width: 900px){
+    .stage{gap:28px}
+    .notes{width:min(412px,100%);padding-top:0}
+  }
+  @media (max-width: 470px){
+    body{padding:0;background:#0E0E10;gap:0}
+    .demo-bar{padding:12px}
+    .stage{width:100%}
+    .phone{width:100%;padding:0;border-radius:0;background:transparent;box-shadow:none}
+    .phone__island{display:none}
+    .screen{width:100%;height:100dvh;border-radius:0}
+    .notes{display:none}
+    .statusbar{padding-top:env(safe-area-inset-top)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+  <div class="demo-bar" role="group" aria-label="示例指标">
+    <span class="demo-bar__label">示例</span>
+    <button type="button" data-key="head" class="on">头围</button>
+    <button type="button" data-key="thigh">大腿围</button>
+    <button type="button" data-key="fat">体脂率</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="phone__island" aria-hidden="true"></div>
+      <div class="screen">
+
+        <div class="statusbar" aria-hidden="true">
+          <span>11:47</span>
+          <span class="statusbar__icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.2c2.6 0 5 1 6.8 2.7l-1.3 1.3A8.1 8.1 0 0 0 8.5 4a8.1 8.1 0 0 0-5.5 2.2L1.7 4.9A9.7 9.7 0 0 1 8.5 2.2Zm0 3.6c1.6 0 3.1.6 4.3 1.7L11.5 8.8a4.5 4.5 0 0 0-3-1.2c-1.2 0-2.3.5-3 1.2L4.2 7.5a6.1 6.1 0 0 1 4.3-1.7Zm0 3.5c.7 0 1.3.2 1.8.7l-1.8 1.8-1.8-1.8c.5-.5 1.1-.7 1.8-.7Z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c.9-.3 1.4-1 1.4-1.8s-.5-1.5-1.4-1.8Z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+
+        <header class="sheet-head">
+          <h1 id="sheetTitle">添加头围</h1>
+        </header>
+
+        <button class="time" type="button" id="timeRow" aria-label="修改测量时间">
+          <span class="time__label">测量时间</span>
+          <span class="time__value" id="timeValue">11月2日 11:13</span>
+          <svg width="7" height="12" viewBox="0 0 7 12" fill="none" aria-hidden="true">
+            <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <main class="instrument">
+          <div class="readout">
+            <span class="readout__number" id="valueText" role="spinbutton" tabindex="0"
+                  aria-label="当前数值，可上下方向键调整">24.24</span>
+            <input id="valueInput" type="text" inputmode="decimal" autocomplete="off"
+                   spellcheck="false" aria-label="输入数值" hidden>
+            <span class="readout__unit" id="unitText">cm</span>
+            <button class="readout__edit" type="button" id="editBtn" aria-label="输入数值">
+              <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+                <path d="M11.6 2.2l3.2 3.2M2.5 11.3l-.8 3.9 3.9-.8 8-8a1.6 1.6 0 0 0 0-2.3l-.6-.6a1.6 1.6 0 0 0-2.3 0l-8.2 8Z"
+                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="readout__range" id="rangeText">可输入 20.00 – 80.00 cm</div>
+
+          <div class="tape" id="tape" role="slider" tabindex="0"
+               aria-label="拖动调整数值" aria-valuemin="20" aria-valuemax="80" aria-valuenow="24.24">
+            <div class="tape__ticks" id="ticks"></div>
+            <div class="tape__glow" aria-hidden="true"></div>
+            <div class="tape__needle" aria-hidden="true"></div>
+          </div>
+
+          <p class="hint">左右拖动量表，或点数字直接输入</p>
+        </main>
+
+        <footer class="actions">
+          <button class="btn btn--ghost" type="button" id="cancelBtn">取消</button>
+          <button class="btn btn--primary" type="button" id="saveBtn">保存</button>
+        </footer>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <h2>设计说明</h2>
+      <ul>
+        <li><strong>去掉卡片</strong><br>测量时间、数值、量尺不再各自套白卡，整页一层底 + 发丝线分隔。</li>
+        <li><strong>数字与量尺同轴</strong><br>指针固定在屏幕中线，数字在上方同一轴线，读数和刻度一眼对应。</li>
+        <li><strong>单一强调色</strong><br>只用主题橙；去掉蓝/青渐变和蓝色提示条，保存是唯一实心按钮。</li>
+        <li><strong>主刻度自适应</strong><br>按指标切换 0.5 / 1.0 的主刻度并带小数，不会出现一排「24」。</li>
+        <li><strong>时间降级成一行</strong><br>「测量时间」从卡片变成可点文本行，点击仍打开原来的时间选择。</li>
+      </ul>
+      <div class="swatch">
+        <i style="background:#F76B22"></i><span>主色 #F76B22</span>
+        <i style="background:#F2F2F7"></i><span>底色 #F2F2F7</span>
+        <i style="background:#F6ECDA"></i><span>量尺 #F6ECDA</span>
+      </div>
+    </aside>
+  </div>
+
+<script>
+(function () {
+  const INDICATORS = {
+    head:  { title: "添加头围",   unit: "cm", min: 20, max: 80,  tick: 0.1, label: 0.5, pxPerUnit: 140, start: 24.24 },
+    thigh: { title: "添加大腿围", unit: "cm", min: 20, max: 100, tick: 0.1, label: 1,   pxPerUnit: 70,  start: 48.50 },
+    fat:   { title: "添加体脂率", unit: "%",  min: 0,  max: 100, tick: 0.1, label: 1,   pxPerUnit: 70,  start: 22.40 }
+  };
+  const STEP = 0.01;
+  const DECIMALS = 2;
+
+  const ta = document.getElementById("tape");
+  const ticksEl = document.getElementById("ticks");
+  const valueText = document.getElementById("valueText");
+  const valueInput = document.getElementById("valueInput");
+  const unitText = document.getElementById("unitText");
+  const rangeText = document.getElementById("rangeText");
+  const sheetTitle = document.getElementById("sheetTitle");
+  const editBtn = document.getElementById("editBtn");
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const timeRow = document.getElementById("timeRow");
+  const toast = document.getElementById("toast");
+
+  let cfg = INDICATORS.head;
+  let value = cfg.start;
+  let ticksWidth = 0;
+  let toastTimer = 0;
+
+  function clamp(v) {
+    return Math.min(cfg.max, Math.max(cfg.min, v));
+  }
+
+  function roundStep(v) {
+    return Math.round(v / STEP) * STEP;
+  }
+
+  function formatValue(v) {
+    return v.toFixed(DECIMALS);
+  }
+
+  function buildTicks() {
+    ticksEl.innerHTML = "";
+    const count = Math.round((cfg.max - cfg.min) / cfg.tick);
+    const majorEvery = Math.max(1, Math.round(cfg.label / cfg.tick));
+    const mediumEvery = Math.max(1, Math.round(majorEvery / 5));
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i <= count; i++) {
+      const v = cfg.min + i * cfg.tick;
+      const el = document.createElement("div");
+      const isMajor = i % majorEvery === 0;
+      const isMedium = !isMajor && i % mediumEvery === 0;
+
+      el.className = "tick" + (isMajor ? " tick--major" : isMedium ? " tick--medium" : "");
+      el.style.left = ((v - cfg.min) * cfg.pxPerUnit).toFixed(2) + "px";
+
+      if (isMajor) {
+        const lab = document.createElement("span");
+        lab.className = "tick__label";
+        lab.textContent = cfg.label >= 1 ? v.toFixed(0) : v.toFixed(1);
+        el.appendChild(lab);
+      }
+      frag.appendChild(el);
+    }
+
+    ticksEl.appendChild(frag);
+    ticksWidth = (cfg.max - cfg.min) * cfg.pxPerUnit;
+    ticksEl.style.width = ticksWidth + "px";
+  }
+
+  function layout() {
+    const mid = ta.clientWidth / 2;
+    const x = mid - (value - cfg.min) * cfg.pxPerUnit;
+    ticksEl.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+  }
+
+  function syncA11y() {
+    ta.setAttribute("aria-valuemin", cfg.min);
+    ta.setAttribute("aria-valuemax", cfg.max);
+    ta.setAttribute("aria-valuenow", value.toFixed(DECIMALS));
+    ta.setAttribute("aria-valuetext", formatValue(value) + " " + cfg.unit);
+    valueText.setAttribute("aria-label", "当前数值 " + formatValue(value) + " " + cfg.unit + "，可上下方向键调整");
+  }
+
+  function setValue(v, animate) {
+    value = clamp(roundStep(v));
+    valueText.textContent = formatValue(value);
+    layout();
+    syncA11y();
+    if (animate) {
+      valueText.animate(
+        [{ opacity: 0.55 }, { opacity: 1 }],
+        { duration: 120, easing: "ease-out" }
+      );
+    }
+  }
+
+  function applyIndicator(key) {
+    cfg = INDICATORS[key];
+    value = cfg.start;
+    sheetTitle.textContent = cfg.title;
+    unitText.textContent = cfg.unit;
+    rangeText.textContent = "可输入 " + cfg.min.toFixed(2) + " – " + cfg.max.toFixed(2) + " " + cfg.unit;
+    buildTicks();
+    valueText.textContent = formatValue(value);
+    layout();
+    syncA11y();
+  }
+
+  /* 拖动 */
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartValue = 0;
+
+  ta.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartValue = value;
+    ta.classList.add("is-dragging");
+    ta.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  ta.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    setValue(dragStartValue - dx / cfg.pxPerUnit, false);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    ta.classList.remove("is-dragging");
+    if (e && ta.hasPointerCapture(e.pointerId)) ta.releasePointerCapture(e.pointerId);
+  }
+  ta.addEventListener("pointerup", endDrag);
+  ta.addEventListener("pointercancel", endDrag);
+
+  /* 键盘 */
+  ta.addEventListener("keydown", function (e) {
+    const big = e.shiftKey ? 0.1 : STEP;
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+      e.preventDefault();
+      setValue(value - big, false);
+    } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setValue(value + big, false);
+    }
+  });
+
+  valueText.addEventListener("keydown", function (e) {
+    const big = e.shiftKey ? 0.1 : STEP;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setValue(value + big, true);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      setValue(value - big, true);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      startEdit();
+    }
+  });
+
+  /* 点数字编辑 */
+  function startEdit() {
+    valueInput.value = formatValue(value);
+    valueText.hidden = true;
+    valueInput.hidden = false;
+    valueInput.focus();
+    valueInput.select();
+  }
+
+  function commitEdit() {
+    if (valueInput.hidden) return;
+    const parsed = parseFloat(valueInput.value.replace(",", "."));
+    valueInput.hidden = true;
+    valueText.hidden = false;
+    if (!isNaN(parsed)) setValue(parsed, true);
+  }
+
+  function cancelEdit() {
+    valueInput.hidden = true;
+    valueText.hidden = false;
+  }
+
+  valueText.addEventListener("click", startEdit);
+  editBtn.addEventListener("click", startEdit);
+  valueInput.addEventListener("blur", commitEdit);
+  valueInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); commitEdit(); }
+    else if (e.key === "Escape") { e.preventDefault(); cancelEdit(); }
+  });
+
+  /* 轻提示 */
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+  }
+
+  saveBtn.addEventListener("click", function () {
+    showToast("已保存 " + formatValue(value) + " " + cfg.unit);
+  });
+
+  cancelBtn.addEventListener("click", function () {
+    showToast("已取消");
+  });
+
+  timeRow.addEventListener("click", function () {
+    showToast("打开时间选择");
+  });
+
+  /* 示例切换 */
+  document.querySelectorAll(".demo-bar button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".demo-bar button").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      applyIndicator(btn.dataset.key);
+    });
+  });
+
+  window.addEventListener("resize", layout);
+  applyIndicator("head");
+})();
+</script>
+</body>
+</html>

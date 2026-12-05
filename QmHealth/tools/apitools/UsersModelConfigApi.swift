@@ -176,4 +176,59 @@ enum SysConfigApi {
         }
         .responseDecodable()
     }
+
+    /// 按 code + subCode 拉取单条配置（如 code=bmi，subCode=bmi）
+    static func getByCodeSubCode(
+        code: String,
+        subCode: String,
+        completion: @escaping (SysConfigByCodeSubCodeDTO?) -> Void,
+        errorHandle: ((BgResult<SysConfigByCodeSubCodeDTO?>?, BgResultNetWorkError) -> Void)? = nil,
+        popManager: PopManager = PopManager.shared
+    ) {
+        let param = SysConfigByCodeSubCodeRequest(code: code, subCode: subCode)
+        BgResultNetWork<SysConfigByCodeSubCodeRequest, SysConfigByCodeSubCodeDTO?>(
+            apiUrl(SYS_CONFIG_GET_BY_CODE_SUB_CODE),
+            method: .post,
+            params: param,
+            popManager: popManager
+        )
+        .complicationHand { dto in
+            completion(dto ?? nil)
+        }
+        .errorHandle { result, error in
+            if let errorHandle {
+                errorHandle(result, error)
+            } else {
+                popManager.showSimplePop(title: "提示", description: "获取配置失败：\(error)")
+            }
+        }
+        .responseDecodable()
+    }
+
+    /// 身高/体重评估配置（code=height_eval / weight_eval）
+    static func getGrowthEval(
+        code: String,
+        completion: @escaping (GrowthEvalConfigDTO?) -> Void,
+        errorHandle: ((BgResult<GrowthEvalConfigDTO?>?, BgResultNetWorkError) -> Void)? = nil,
+        popManager: PopManager = PopManager.shared
+    ) {
+        let param = SysConfigByCodeSubCodeRequest(code: code, subCode: code)
+        BgResultNetWork<SysConfigByCodeSubCodeRequest, GrowthEvalConfigDTO?>(
+            apiUrl(SYS_CONFIG_GET_BY_CODE_SUB_CODE),
+            method: .post,
+            params: param,
+            popManager: popManager
+        )
+        .complicationHand { dto in
+            completion(dto ?? nil)
+        }
+        .errorHandle { result, error in
+            if let errorHandle {
+                errorHandle(result, error)
+            } else {
+                popManager.showSimplePop(title: "提示", description: "获取评估配置失败：\(error)")
+            }
+        }
+        .responseDecodable()
+    }
 }

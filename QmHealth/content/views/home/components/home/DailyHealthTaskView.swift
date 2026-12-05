@@ -469,7 +469,7 @@ struct DailyHealthTaskDetailView: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(width: geometry.size.width)
-                    .frame(height: geometry.size.height - headerHeight)
+                    .frame(height: max(0, geometry.size.height - headerHeight))
                 }
             }
         }

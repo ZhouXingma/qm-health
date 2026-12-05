@@ -513,6 +513,17 @@ struct MedicalVisitResponse: Codable, Identifiable {
         }
         return "--/--"
     }
+
+    /// 时间显示（如：15:27）
+    var time: String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        if let date = dateFormatter.date(from: visitDate) {
+            dateFormatter.dateFormat = "HH:mm"
+            return dateFormatter.string(from: date)
+        }
+        return "--:--"
+    }
     
     /// 星期显示（如：周一）
     var weekday: String {

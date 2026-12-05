@@ -102,6 +102,7 @@ let SYS_USER_CONFIG_SAVE_OR_UPDATE = "/api/sys/userconfig/saveorupdate"
 
 // MARK: - 系统公共配置（含 AI 服务商默认配置）
 let SYS_CONFIG_LIST_BY_CODE = "/public/sys/config/listbycode"
+let SYS_CONFIG_GET_BY_CODE_SUB_CODE = "/public/sys/config/getbycodesubcode"
 let SYS_CONFIG_SAVE = "/public/sys/config/save"
 
 // MARK: - 用户模型配置（已配置的 AI 模型列表）

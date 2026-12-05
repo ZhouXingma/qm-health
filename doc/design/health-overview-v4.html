@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>健康曲线 · 总览 · 设计稿 v4</title>
+<style>
+  :root{
+    --bg:#F2F2F7;
+    --ink:#222222;
+    --muted:#656D78;
+    --faint:#A3A9B2;
+    --time:#7F868F;
+    --brand:#F76B22;
+    --brand-light:#F98C53;
+    --thin:#3D8BFD;
+    --normal:#34C759;
+    --over:#FF9500;
+    --obese:#FF3B30;
+    --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+    --num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;min-height:100vh;
+    background:radial-gradient(120% 80% at 50% 0%,#232326 0%,#141416 55%,#0E0E10 100%);
+    font-family:var(--ui);color:#EAEAEC;
+    display:flex;flex-direction:column;align-items:center;
+    padding:34px 20px 44px;gap:18px;
+  }
+
+  /* ---------- 外部切换 ---------- */
+  .demo-bar{display:flex;align-items:center;gap:6px}
+  .demo-bar__label{font-size:12px;color:#7C7C82;margin-right:4px}
+  .demo-bar button{
+    font:500 13px/1 var(--ui);color:#B9B9BF;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;padding:8px 14px;cursor:pointer;
+    transition:background .16s ease,color .16s ease;
+  }
+  .demo-bar button:hover{background:rgba(255,255,255,.10);color:#fff}
+  .demo-bar button.on{background:rgba(247,107,34,.16);border-color:rgba(247,107,34,.38);color:#FFB086}
+  .demo-bar button:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+
+  .stage{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap;justify-content:center}
+
+  /* ---------- 手机外壳 ---------- */
+  .phone{
+    width:434px;padding:11px;border-radius:60px;
+    background:linear-gradient(160deg,#3A3A3E,#111113 32%,#08080A);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 70px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.5);
+    position:relative;flex:0 0 auto;
+  }
+  .phone__island{
+    position:absolute;top:20px;left:50%;transform:translateX(-50%);
+    width:112px;height:33px;border-radius:999px;background:#000;z-index:6;
+  }
+  .screen{
+    position:relative;width:412px;height:868px;border-radius:50px;
+    background:var(--bg);overflow:hidden;display:flex;flex-direction:column;color:var(--ink);
+  }
+  .statusbar{
+    height:56px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 26px 6px;font-size:15px;font-weight:600;letter-spacing:.1px;
+  }
+  .statusbar__icons{display:flex;align-items:center;gap:6px;color:#111}
+
+  .page-head{flex:0 0 auto;display:flex;align-items:center;padding:6px 20px 4px}
+  .page-head__back{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.9);
+    box-shadow:0 1px 3px rgba(0,0,0,.10),0 0 0 .5px rgba(0,0,0,.05);
+    border:0;color:var(--ink);cursor:pointer;
+  }
+  .page-head__title{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .page-head__title h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+  .page-head__dots{display:flex;gap:4px;align-items:center}
+  .page-head__dots i{display:block;width:6px;height:6px;border-radius:3px;background:#C9CDD3}
+  .page-head__dots i.on{width:16px;background:var(--brand)}
+  .page-head__spacer{width:34px}
+
+  .content{
+    flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
+    padding:0 20px 26px;scrollbar-width:none;
+  }
+  .content::-webkit-scrollbar{display:none}
+
+  /* ---------- BMI 仪表（保持 v3） ---------- */
+  .hero{position:relative;padding:6px 0 0;text-align:center}
+  .hero::before{
+    content:"";
+    position:absolute;left:50%;top:-24px;
+    width:360px;height:280px;transform:translateX(-50%);
+    background:radial-gradient(closest-side,rgba(247,107,34,.15),rgba(247,107,34,0));
+    pointer-events:none;
+  }
+  .hero__head{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:13px;font-weight:500;color:var(--muted);
+  }
+  .hero__info{
+    appearance:none;border:0;background:transparent;padding:0;
+    width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    color:var(--faint);cursor:pointer;
+  }
+  .hero__info:hover{color:var(--brand)}
+  .hero__info:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+
+  .gauge{position:relative;width:320px;height:202px;margin:0 auto}
+  .gauge svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .gauge__number{
+    position:absolute;left:50%;top:78px;transform:translateX(-50%);
+    font-family:var(--num);font-size:66px;line-height:1;font-weight:700;
+    letter-spacing:-2.4px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .gauge__unit{
+    position:absolute;left:50%;top:150px;transform:translateX(-50%);
+    font-size:11.5px;font-weight:500;color:var(--faint);letter-spacing:.2px;white-space:nowrap;
+  }
+  .hero__status{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:-4px;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;
+  }
+  .chip{
+    font-size:11.5px;font-weight:600;letter-spacing:.2px;
+    padding:4px 11px;border-radius:999px;color:#1E9E52;background:#E9F8EF;white-space:nowrap;
+  }
+
+  /* ---------- 身体数据 ---------- */
+  .section-head{display:flex;align-items:baseline;padding:24px 0 12px}
+  .section-head h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.2px}
+  .section-head span{margin-left:auto;font-size:10.5px;color:var(--faint)}
+
+  .card-surface{
+    background:#fff;border-radius:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.025);
+  }
+
+  /* 方案 A：独立卡片 */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tile{
+    appearance:none;border:0;text-align:left;font:inherit;color:inherit;
+    background:#fff;border-radius:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.025);
+    padding:13px 14px 12px;min-height:96px;
+    display:flex;flex-direction:column;cursor:pointer;
+    transition:transform .12s ease,background .15s ease;
+  }
+  .tile:active{transform:scale(.985);background:#FDFDFD}
+  .tile:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px}
+  .tile__top{display:flex;align-items:center;gap:5px}
+  .tile__name{font-size:12px;color:var(--muted)}
+  .tile__trend{margin-left:auto;font-size:10.5px;line-height:1;color:var(--faint)}
+  .tile__trend.up{color:#E08A3C}
+  .tile__trend.down{color:#5B8DEF}
+  .tile__line{margin-top:7px;display:flex;align-items:baseline;gap:4px}
+  .tile__value{
+    font-family:var(--num);font-size:27px;font-weight:600;letter-spacing:-.6px;
+    line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .tile__unit{font-size:10.5px;font-weight:500;color:var(--faint)}
+  .tile__time{margin-top:auto;padding-top:8px;font-size:10.5px;color:var(--time);font-variant-numeric:tabular-nums}
+
+  /* 方案 B：分组卡片 */
+  .group-card{
+    background:#fff;border-radius:20px;
+    box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.025);
+    padding:14px 16px 16px;
+    margin-bottom:12px;
+  }
+  .group-card__title{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:12px}
+  .group-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
+  .gitem__name{font-size:11.5px;color:var(--muted)}
+  .gitem__line{margin-top:5px;display:flex;align-items:baseline;gap:3px}
+  .gitem__value{
+    font-family:var(--num);font-size:26px;font-weight:600;letter-spacing:-.5px;
+    line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .gitem__unit{font-size:10px;font-weight:500;color:var(--faint)}
+  .gitem__time{margin-top:5px;font-size:10.5px;color:var(--time);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gitem__name--row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .gitem__chip{font-size:9px;font-weight:600;color:#1E9E52;background:#E9F8EF;padding:2px 6px;border-radius:999px;white-space:nowrap}
+
+  /* ---------- WHR 卡片 ---------- */
+  .whr-card{
+    background:#fff;border-radius:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.035),0 0 0 .5px rgba(0,0,0,.025);
+    padding:14px 16px 13px;margin-top:12px;
+  }
+  .whr-card__head{display:flex;align-items:center;gap:8px}
+  .whr-card__name{font-size:12px;color:var(--muted)}
+  .whr-card__chip{font-size:10.5px;font-weight:600;color:#1E9E52;background:#E9F8EF;padding:3px 8px;border-radius:999px}
+  .whr-card__body{display:flex;align-items:center;gap:16px;margin-top:8px}
+  .whr-card__value{font-family:var(--num);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+  .whr__bar{position:relative;flex:1;height:10px;border-radius:5px;display:flex;background:#ECEEF1}
+  .whr__bar i{display:block;height:10px}
+  .whr__bar i.good{background:var(--normal);opacity:.8;border-radius:5px 0 0 5px}
+  .whr__bar i.risk{background:var(--over);opacity:.85;border-radius:0 5px 5px 0}
+  .whr__marker{
+    position:absolute;top:50%;left:86%;
+    width:16px;height:16px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:#fff;border:3px solid var(--normal);
+    box-shadow:0 1px 3px rgba(0,0,0,.16);
+  }
+  .whr-card__time{margin-top:8px;font-size:10px;color:var(--time);font-variant-numeric:tabular-nums}
+
+  /* ---------- 页脚提示 ---------- */
+  .footnote{padding:22px 0 0}
+  .footnote p{margin:0 0 8px;font-size:11.5px;line-height:1.65;color:var(--faint)}
+  .footnote button{
+    appearance:none;border:0;background:transparent;padding:4px 0;margin:0;
+    display:flex;align-items:center;gap:4px;
+    font-family:var(--ui);font-size:12.5px;font-weight:600;color:var(--brand);
+    cursor:pointer;
+  }
+  .footnote button:hover{color:#E85D17}
+  .footnote button:focus-visible{outline:2px solid rgba(247,107,34,.55);outline-offset:2px;border-radius:6px}
+
+  /* ---------- 说明弹层 ---------- */
+  .scrim{
+    position:absolute;inset:0;background:rgba(0,0,0,.30);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:20;
+  }
+  .scrim.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:21;
+    background:#fff;border-radius:28px 28px 0 0;
+    padding:10px 22px 30px;
+    transform:translateY(102%);
+    transition:transform .26s cubic-bezier(.32,.72,0,1);
+    box-shadow:0 -8px 40px rgba(0,0,0,.18);
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet__grab{width:36px;height:5px;border-radius:3px;background:#D8DBDF;margin:0 auto 14px}
+  .sheet h2{margin:0 0 14px;font-size:17px;font-weight:600}
+  .sheet p{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--muted)}
+  .sheet ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+  .sheet li{font-size:12.5px;line-height:1.6;color:var(--muted);padding-left:14px;position:relative}
+  .sheet li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#D2D6DB}
+  .sheet__thresholds{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    padding:12px 14px;border-radius:14px;background:#F7F7F9;margin-bottom:14px;
+  }
+  .sheet__thresholds span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sheet__close{
+    appearance:none;border:0;width:100%;height:48px;border-radius:14px;
+    background:#F1F2F4;color:var(--ink);font-family:var(--ui);font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .sheet__close:active{background:#E8E9EC}
+
+  /* ---------- 说明栏 ---------- */
+  .notes{width:286px;padding-top:14px;color:#A9A9B0;font-size:13.6px;line-height:1.75}
+  .notes h2{margin:0 0 14px;font-size:15px;font-weight:600;color:#F0F0F2;letter-spacing:.2px}
+  .notes ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+  .notes li{padding-left:14px;position:relative}
+  .notes li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+  .notes strong{color:#E7E7EA;font-weight:600}
+  .notes .swatch{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:12px;color:#8D8D94;flex-wrap:wrap}
+  .notes .swatch i{width:16px;height:16px;border-radius:5px;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+
+  @media (max-width: 900px){
+    .stage{gap:28px}
+    .notes{width:min(412px,100%);padding-top:0}
+  }
+  @media (max-width: 470px){
+    body{padding:0;background:#0E0E10;gap:0}
+    .demo-bar{padding:12px}
+    .stage{width:100%}
+    .phone{width:100%;padding:0;border-radius:0;background:transparent;box-shadow:none}
+    .phone__island{display:none}
+    .screen{width:100%;height:100dvh;border-radius:0}
+    .notes{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+  <div class="demo-bar" role="group" aria-label="身体数据样式">
+    <span class="demo-bar__label">身体数据</span>
+    <button type="button" data-view="grouped" class="on">分组卡片</button>
+    <button type="button" data-view="tiles">独立卡片</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="phone__island" aria-hidden="true"></div>
+      <div class="screen">
+
+        <div class="statusbar" aria-hidden="true">
+          <span>11:47</span>
+          <span class="statusbar__icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.2c2.6 0 5 1 6.8 2.7l-1.3 1.3A8.1 8.1 0 0 0 8.5 4a8.1 8.1 0 0 0-5.5 2.2L1.7 4.9A9.7 9.7 0 0 1 8.5 2.2Zm0 3.6c1.6 0 3.1.6 4.3 1.7L11.5 8.8a4.5 4.5 0 0 0-3-1.2c-1.2 0-2.3.5-3 1.2L4.2 7.5a6.1 6.1 0 0 1 4.3-1.7Zm0 3.5c.7 0 1.3.2 1.8.7l-1.8 1.8-1.8-1.8c.5-.5 1.1-.7 1.8-.7Z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c.9-.3 1.4-1 1.4-1.8s-.5-1.5-1.4-1.8Z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+
+        <div class="page-head">
+          <button class="page-head__back" type="button" aria-label="返回">
+            <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7.5 1.5L1.5 7.5l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="page-head__title">
+            <h1>健康曲线 · 总览</h1>
+            <div class="page-head__dots" aria-hidden="true"><i class="on"></i><i></i></div>
+          </div>
+          <div class="page-head__spacer"></div>
+        </div>
+
+        <div class="content">
+
+          <!-- BMI 仪表（头部不变） -->
+          <section class="hero">
+            <div class="hero__head">
+              体重指数 BMI
+              <button class="hero__info" type="button" data-open-info aria-label="BMI 说明">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 6.3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7" cy="4.1" r=".9" fill="currentColor"/></svg>
+              </button>
+            </div>
+
+            <div class="gauge" role="img" aria-label="BMI 22.9，正常">
+              <svg viewBox="0 0 320 202" aria-hidden="true">
+                <path d="M 52 170 A 108 108 0 0 1 268 170"
+                      fill="none" stroke="#E9EBEF" stroke-width="10" stroke-linecap="round"/>
+                <path d="M 52 170 A 108 108 0 0 1 268 170"
+                      fill="none" stroke="#3D8BFD" stroke-opacity=".72" stroke-width="10"
+                      stroke-dasharray="59.38 339.29" stroke-dashoffset="0"/>
+                <path d="M 52 170 A 108 108 0 0 1 268 170"
+                      fill="none" stroke="#34C759" stroke-opacity=".85" stroke-width="10"
+                      stroke-dasharray="93.31 339.29" stroke-dashoffset="-59.38"/>
+                <path d="M 52 170 A 108 108 0 0 1 268 170"
+                      fill="none" stroke="#FF9500" stroke-opacity=".85" stroke-width="10"
+                      stroke-dasharray="67.86 339.29" stroke-dashoffset="-152.69"/>
+                <path d="M 52 170 A 108 108 0 0 1 268 170"
+                      fill="none" stroke="#FF3B30" stroke-opacity=".82" stroke-width="10"
+                      stroke-dasharray="118.75 339.29" stroke-dashoffset="-220.55"/>
+                <circle cx="125" cy="67.8" r="8.5" fill="#fff" stroke="#34C759" stroke-width="3"
+                        style="filter:drop-shadow(0 1px 3px rgba(0,0,0,.18))"/>
+              </svg>
+              <div class="gauge__number">22.9</div>
+              <div class="gauge__unit">kg/m²</div>
+            </div>
+
+            <div class="hero__status">
+              <span class="chip">正常</span>
+              <span>参考范围 18.5 – 24.0</span>
+            </div>
+          </section>
+
+          <div class="section-head">
+            <h2>身体数据</h2>
+            <span>8 项 · 最近更新 11-02</span>
+          </div>
+
+          <!-- 方案 B：分组卡片（默认） -->
+          <div id="viewGrouped">
+            <div class="group-card">
+              <div class="group-card__title">核心</div>
+              <div class="group-grid">
+                <div class="gitem">
+                  <div class="gitem__name">身高</div>
+                  <div class="gitem__line"><span class="gitem__value">178</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">11-02 10:30</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">体重</div>
+                  <div class="gitem__line"><span class="gitem__value">72.5</span><span class="gitem__unit">kg</span></div>
+                  <div class="gitem__time">11-02 09:10</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">体脂率</div>
+                  <div class="gitem__line"><span class="gitem__value">22.4</span><span class="gitem__unit">%</span></div>
+                  <div class="gitem__time">10-27 21:05</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="group-card">
+              <div class="group-card__title">围度与比例</div>
+              <div class="group-grid">
+                <div class="gitem">
+                  <div class="gitem__name">腰围</div>
+                  <div class="gitem__line"><span class="gitem__value">82</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">11-01 20:15</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">臀围</div>
+                  <div class="gitem__line"><span class="gitem__value">95</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">11-01 20:15</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">胸围</div>
+                  <div class="gitem__line"><span class="gitem__value">98</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">10-28 08:40</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">大腿围</div>
+                  <div class="gitem__line"><span class="gitem__value">55</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">10-28 08:40</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name">小腿围</div>
+                  <div class="gitem__line"><span class="gitem__value">37</span><span class="gitem__unit">cm</span></div>
+                  <div class="gitem__time">10-28 08:40</div>
+                </div>
+                <div class="gitem">
+                  <div class="gitem__name gitem__name--row">腰臀比<span class="gitem__chip">正常</span></div>
+                  <div class="gitem__line"><span class="gitem__value">0.86</span></div>
+                  <div class="gitem__time">11-01 20:15</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 方案 A：独立卡片 -->
+          <div id="viewTiles" hidden>
+            <div class="tiles">
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">身高</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">178</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">11-02 10:30</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">体重</span><span class="tile__trend up">↗</span></div>
+                <div class="tile__line"><span class="tile__value">72.5</span><span class="tile__unit">kg</span></div>
+                <div class="tile__time">11-02 09:10</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">腰围</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">82</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">11-01 20:15</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">臀围</span><span class="tile__trend down">↘</span></div>
+                <div class="tile__line"><span class="tile__value">95</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">11-01 20:15</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">胸围</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">98</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">10-28 08:40</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">大腿围</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">55</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">10-28 08:40</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">小腿围</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">37</span><span class="tile__unit">cm</span></div>
+                <div class="tile__time">10-28 08:40</div>
+              </button>
+              <button class="tile" type="button">
+                <div class="tile__top"><span class="tile__name">体脂率</span><span class="tile__trend">→</span></div>
+                <div class="tile__line"><span class="tile__value">22.4</span><span class="tile__unit">%</span></div>
+                <div class="tile__time">10-27 21:05</div>
+              </button>
+            </div>
+          <!-- WHR（仅独立卡片方案） -->
+          <div class="whr-card">
+            <div class="whr-card__head">
+              <span class="whr-card__name">腰臀比 WHR</span>
+              <span class="whr-card__chip">正常</span>
+            </div>
+            <div class="whr-card__body">
+              <span class="whr-card__value">0.86</span>
+              <div class="whr__bar" role="img" aria-label="腰臀比 0.86，低于 0.90 阈值">
+                <i class="good" style="width:90%"></i><i class="risk" style="width:10%"></i>
+                <span class="whr__marker" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="whr-card__time">基于最新腰围 / 臀围 · 11-01 20:15</div>
+          </div>
+
+          </div>
+
+          <!-- 页脚 -->
+          <div class="footnote">
+            <p>BMI 仅用于快速筛查，建议结合体脂率、腰围、血压综合评估。</p>
+            <button type="button" data-open-info>
+              查看 BMI 判定依据
+              <svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true"><path d="M1 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- 说明弹层 -->
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="infoSheet" role="dialog" aria-modal="true" aria-label="BMI 判定依据">
+          <div class="sheet__grab" aria-hidden="true"></div>
+          <h2>BMI 判定依据</h2>
+          <div class="sheet__thresholds">
+            <span>偏瘦 &lt; 18.5</span>
+            <span>正常 18.5 – 24.0</span>
+            <span>超重 24.0 – 28.0</span>
+            <span>肥胖 ≥ 28.0</span>
+          </div>
+          <ul>
+            <li>7 岁以下：WS/T 423—2022《7 岁以下儿童生长标准》</li>
+            <li>7–18 岁：WS/T 586—2018《学龄儿童青少年超重与肥胖筛查》</li>
+            <li>18 岁以上：WGOC《中国成人超重和肥胖症预防控制指南》</li>
+          </ul>
+          <p>BMI 仅用于快速筛查，无法区分肌肉与脂肪含量，建议结合体脂率、腰围、血压、血脂综合评估。</p>
+          <button class="sheet__close" type="button" id="closeInfo">知道了</button>
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="notes">
+      <h2>本版调整</h2>
+      <ul>
+        <li><strong>头部保持 v3</strong><br>仪表弧线、66 号数字、状态和参考范围都不动。</li>
+        <li><strong>每个指标补上最近测量时间</strong><br>时间放在数值下方，统一 11-02 10:30 格式；WHR 也带时间，独立卡片方案里标注基于最新腰围/臀围。</li>
+        <li><strong>两套卡片可切换</strong><br>默认「分组卡片」：核心、围度与比例各一张大卡；切到「独立卡片」是 8 张小卡。</li>
+        <li><strong>卡片只做一层浮起</strong><br>白底 + 18/20 圆角 + 极浅阴影，不再用图标方块和重阴影。</li>
+        <li><strong>分割线全部取消</strong><br>卡片内部靠间距分组，同组指标之间没有线。</li>
+      </ul>
+      <div class="swatch">
+        <i style="background:#F76B22"></i><span>主色 #F76B22</span>
+        <i style="background:#F2F2F7"></i><span>页面 #F2F2F7</span>
+        <i style="background:#FFFFFF"></i><span>卡片 #FFFFFF</span>
+      </div>
+    </aside>
+  </div>
+
+<script>
+(function () {
+  /* 说明弹层 */
+  var scrim = document.getElementById("scrim");
+  var sheet = document.getElementById("infoSheet");
+  var close = document.getElementById("closeInfo");
+
+  function openInfo() {
+    scrim.classList.add("show");
+    sheet.classList.add("show");
+  }
+  function closeInfo() {
+    scrim.classList.remove("show");
+    sheet.classList.remove("show");
+  }
+
+  document.querySelectorAll("[data-open-info]").forEach(function (el) {
+    el.addEventListener("click", openInfo);
+  });
+  scrim.addEventListener("click", closeInfo);
+  close.addEventListener("click", closeInfo);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeInfo();
+  });
+
+  /* 身体数据样式切换 */
+  var views = {
+    grouped: document.getElementById("viewGrouped"),
+    tiles: document.getElementById("viewTiles")
+  };
+
+  document.querySelectorAll(".demo-bar [data-view]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".demo-bar [data-view]").forEach(function (b) {
+        b.classList.remove("on");
+      });
+      btn.classList.add("on");
+
+      Object.keys(views).forEach(function (key) {
+        views[key].hidden = key !== btn.dataset.view;
+      });
+      document.querySelector(".content").scrollTop = 0;
+    });
+  });
+})();
+</script>
+</body>
+</html>

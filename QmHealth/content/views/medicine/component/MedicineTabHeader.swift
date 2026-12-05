@@ -51,7 +51,7 @@ struct MedicineTabHeader: View {
                     ForEach(0..<titles.count, id: \.self) { index in
                         RoundedRectangle(cornerRadius: 10)
                             .frame(width: index == selectedTab ? 16 : 8, height: 6)
-                            .foregroundStyle(index == selectedTab ? Color.theme(.primary) : Color("divider"))
+                            .foregroundStyle(index == selectedTab ? Color.theme(.primary) : Color.theme(.primary).opacity(0.28))
                             .animation(.easeInOut(duration: 0.25), value: selectedTab)
                     }
                 }

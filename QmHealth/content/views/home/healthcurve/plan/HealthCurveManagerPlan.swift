@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct HealthCurvePlan: View {
+    // BMI 判定标准（按月龄 + 性别）
+    @ObservedObject private var bmiConfig = BMIConfigStore.shared
     // 显示计划表单
     @Binding var showPlanForm:Bool
     // 当前体重
@@ -616,6 +618,7 @@ struct HealthCurvePlan: View {
     
     // MARK: - 辅助方法
     func initData() {
+        bmiConfig.loadIfNeeded()
         let param = UsersHealthIndicatorLastedStatusParam(
             indicatorCodes: ["height","weight"]
         )

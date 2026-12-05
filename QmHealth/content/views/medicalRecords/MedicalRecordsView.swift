@@ -69,7 +69,7 @@ struct VisitedRecordsListView: View {
     
     var body: some View {
         ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 8, pinnedViews: [.sectionHeaders]) {
+            LazyVStack(spacing: 10, pinnedViews: [.sectionHeaders]) {
                 if viewModel.isLoading && viewModel.groupedRecords.isEmpty {
                     // 首次加载状态
                     ProgressView()
@@ -265,121 +265,174 @@ struct YearHeaderView: View {
                 .foregroundColor(Color("text_primary"))
             Spacer()
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 2)
         .padding(.vertical, 8)
+        .background {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: 0),
+                            .init(color: .black, location: 0.72),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+        }
     }
 }
 
-// 就诊记录卡片（新版，使用API数据）
+// 就诊记录卡片（精致卡片样式）
 struct MedicalVisitCard: View {
     let record: MedicalVisitResponse
-    
-    var body: some View {
-        HStack(spacing: 12) {
-            // 左侧日期标签
-            VStack(spacing: 4) {
-                Text(record.month)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(Color.white)
-                    .tracking(0.5)
-                
-                Text(record.day)
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(Color.white)
-                    .tracking(-0.5)
 
-            }
-            .frame(width: 50)
-            .padding(.vertical, 8)
-            .glassContainer(.clear.interactive().tint(Color.theme(.primary).opacity(0.8)), cornerRadius: 8)
-            
-    
-            
-            // 右侧内容
-            VStack(alignment: .leading, spacing: 8) {
-                // 医院名称和状态
-                HStack(spacing: 10) {
-                    // 医院图标
-                    Image(systemName: "cross.case.fill")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(Color.theme(.primary))
-                        .frame(width: 20, height: 20)
-                    
+    private var hasDoctor: Bool {
+        !record.doctorName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var hasDiagnosis: Bool {
+        !(record.diagnosis ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var tint: Color {
+        record.status == 1 ? Color.theme(.primary) : .orange
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 13) {
+            dateTile
+
+            VStack(alignment: .leading, spacing: 7) {
+                // 医院名称 + 状态
+                HStack(spacing: 8) {
                     Text(record.hospital)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(Color("text_primary"))
                         .lineLimit(1)
-                    
-                    Spacer()
-                    
-                    // 状态标签
-                    Text(record.status == 1 ? "已就诊" : "预约中")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(record.status == 1 ? .white : Color.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(
-                            Capsule()
-                                .fill(record.status == 1 ? Color.theme(.primary) : Color.orange)
-                        )
+
+                    Spacer(minLength: 6)
+
+                    statusChip
                 }
-                
-                // 科室、医生和诊断信息
+
+                // 科室 · 医生 · 时间
                 HStack(spacing: 6) {
-                    // 科室标签
+                    metaPill(icon: "building.2.fill", text: record.department, color: tint)
+
+                    if hasDoctor {
+                        metaPill(icon: "stethoscope", text: record.doctorName, color: Color("text_secondary"))
+                    }
+
+                    Spacer(minLength: 4)
+
                     HStack(spacing: 4) {
-                        Image(systemName: "building.2.fill")
+                        Image(systemName: "clock")
                             .font(.system(size: 10))
-                            .foregroundColor(.white)
 
-                        Text(record.department)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(.white)
+                        Text(record.time)
+                            .font(.system(size: 11))
+                            .monospacedDigit()
                     }
+                    .foregroundColor(Color("text_secondary").opacity(0.7))
+                    .fixedSize()
+                }
+                .lineLimit(1)
+
+                // 诊断结果
+                if hasDiagnosis, let diagnosis = record.diagnosis {
+                    HStack(spacing: 4) {
+                        Image(systemName: "doc.text.fill")
+                            .font(.system(size: 9))
+
+                        Text(diagnosis)
+                            .font(.system(size: 11, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundColor(.blue)
                     .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .glassPill(.regular.interactive().tint(Color.theme(.primary)))
-                    
-                    // 医生信息
-                    if !record.doctorName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        HStack(spacing: 4) {
-                            Image(systemName: "stethoscope")
-                                .font(.system(size: 10))
-                                .foregroundColor(.white)
-
-                            Text(record.doctorName)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.white)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .glassPill(.regular.interactive().tint(Color.theme(.primary)))
-                    }
-                    
-                    Spacer()
-                    
-                    // 诊断结果
-                    if let diagnosis = record.diagnosis, !diagnosis.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        HStack(spacing: 4) {
-                            Image(systemName: "doc.text.fill")
-                                .font(.system(size: 10))
-                                .foregroundColor(.white)
-
-                            Text(diagnosis)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.white)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .glassPill(.regular.interactive().tint(.blue))
-                    }
+                    .padding(.vertical, 3.5)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color.blue.opacity(0.11))
+                    )
                 }
             }
         }
-        .cardStyle()
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Color("content_bg"))
+                .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 5)
+        )
+    }
 
+    // 左侧日期块
+    private var dateTile: some View {
+        VStack(spacing: 1) {
+            Text("\(record.month)月")
+                .font(.system(size: 10.5, weight: .semibold))
+                .tracking(0.6)
+                .foregroundColor(tint.opacity(0.78))
+
+            Text(record.day)
+                .font(.system(size: 22, weight: .heavy))
+                .tracking(-0.6)
+                .monospacedDigit()
+                .foregroundColor(tint)
+        }
+        .frame(width: 54, height: 60)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [tint.opacity(0.10), tint.opacity(0.17)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(tint.opacity(0.12), lineWidth: 1)
+                )
+        )
+        .fixedSize()
+    }
+
+    private var statusChip: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 8.5, weight: .bold))
+
+            Text(record.status == 1 ? "已就诊" : "预约中")
+                .font(.system(size: 10.5, weight: .semibold))
+        }
+        .foregroundColor(tint)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3.5)
+        .background(Capsule().fill(tint.opacity(0.12)))
+        .fixedSize()
+    }
+
+    private func metaPill(icon: String, text: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.system(size: 10, weight: .medium))
+
+            Text(text)
+                .font(.system(size: 11, weight: .medium))
+        }
+        .foregroundColor(color)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(color.opacity(0.10))
+        )
+        .fixedSize()
     }
 }
 
@@ -523,6 +576,7 @@ class MedicalRecordsViewModel: ObservableObject {
                     // 更新成功后，从当前列表中移除该记录（因为状态变了）
                     self?.allRecords.removeAll { $0.id == recordId }
                     self?.groupRecordsByYear()
+                    MedicalVisitReminder.shared.refresh()
                     
                     // 触发另一个列表的刷新
                     if newStatus == 1 {
@@ -559,6 +613,7 @@ class MedicalRecordsViewModel: ObservableObject {
                 // 删除成功后，从列表中移除该记录
                 self?.allRecords.removeAll { $0.id == recordId }
                 self?.groupRecordsByYear()
+                MedicalVisitReminder.shared.refresh()
             }
         }
         .errorHandle { (result, error) in
@@ -613,7 +668,7 @@ struct CustomHeader: View {
                     ForEach(0..<3, id: \.self) { index in
                         RoundedRectangle(cornerRadius: 10)
                             .frame(width: index == selectedTab ? 16 : 8, height: 6)
-                            .foregroundStyle(index == selectedTab ? Color.theme(.primary) : Color("divider"))
+                            .foregroundStyle(index == selectedTab ? Color.theme(.primary) : Color.theme(.primary).opacity(0.28))
                             .animation(.easeInOut(duration: 0.33), value: selectedTab)
                     }
                 }

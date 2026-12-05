@@ -7,14 +7,9 @@
 
 import SwiftUI
 
-// BMI的状态和颜色
+// BMI的状态和颜色（按月龄 + 性别取阈值；配置未加载时返回空）
 func bimStatusAndColor(bmiValue:Double) -> (text: String, color: Color) {
-    switch bmiValue {
-        case ..<18.5: ("偏瘦", .blue)
-        case 18.5..<24.0: ("正常", .green)
-        case 24.0..<28.0: ("超重", .orange)
-        default: ("肥胖", .red)
-    }
+    BMIConfigStore.shared.statusForCurrentUser(bmi: bmiValue) ?? ("", Color("text_secondary"))
 }
 
 // 腰臀比的状态和颜色

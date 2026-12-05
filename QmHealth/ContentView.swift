@@ -38,9 +38,10 @@ struct ContentView: View {
 
         }
         .onChange(of: globalModel.isLogin) { _, isLogin in
-            // 登录后重排用药提醒以滚动调度窗口；未登录时 refresh 内部会直接清理。
+            // 登录后重排提醒；未登录时 refresh 内部会直接清理。
             if isLogin {
                 MedicineReminder.shared.refresh()
+                MedicalVisitReminder.shared.refresh()
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -48,6 +49,7 @@ struct ContentView: View {
             // 只靠上面的 onChange 会漏掉「回到 App 补发错过提醒」这条路径。
             if phase == .active {
                 MedicineReminder.shared.refresh()
+                MedicalVisitReminder.shared.refresh()
             }
         }
     }

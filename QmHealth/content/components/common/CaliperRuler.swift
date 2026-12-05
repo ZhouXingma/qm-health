@@ -34,6 +34,17 @@ struct CaliperRuler: View {
     @State private var isDragging: Bool = false
     // 拖动反馈
     private let hapticFeedback = UIImpactFeedbackGenerator(style: .light)
+
+    // 大刻度之间的数值间隔
+    private var majorStep: Double { step * Double(majorTickInterval) }
+
+    // 大刻度标签的小数位：步长较小时取整会让相邻标签显示成同一个数
+    private var labelDecimals: Int {
+        if majorStep >= 1 { return 0 }
+        if majorStep >= 0.1 { return 1 }
+        if majorStep >= 0.01 { return 2 }
+        return 3
+    }
     
     init(value: Binding<Double>,
          minValue: Double,
@@ -99,45 +110,52 @@ struct CaliperRuler: View {
             GeometryReader { geometry in
                 let width = geometry.size.width
                 let centerOffset = width / 2
-                
+                let decimals = labelDecimals
+
                 Canvas { context, size in
                     let totalSteps = Int((maxValue - minValue) / step)
-                    
+                    guard totalSteps > 0 else { return }
+
                     // 计算当前值对应的偏移量
                     let baseValueOffset = CGFloat((lastValue - minValue) / step) * tickSpacing
                     let offset = centerOffset - baseValueOffset + dragOffset
-                    
-                    for i in 0...totalSteps {
+
+                    // 只绘制可见范围内的刻度，避免小步长时遍历上千个刻度
+                    let firstVisible = max(0, Int((-50 - offset) / tickSpacing))
+                    let lastVisible = min(totalSteps, Int((size.width + 50 - offset) / tickSpacing))
+                    guard firstVisible <= lastVisible else { return }
+
+                    for i in firstVisible...lastVisible {
                         let x = offset + CGFloat(i) * tickSpacing
-                        
+
                         if x >= -50 && x <= size.width + 50 {
                             let isMajorTick = i % majorTickInterval == 0
                             let height = isMajorTick ? majorTickHeight : tickHeight
-                            
+
                             let distanceFromCenter = abs(x - centerOffset)
                             let maxDistance = size.width / 2
                             let opacity = max(0.3, 1 - (distanceFromCenter / maxDistance) * 0.7)
-                            
+
                             let path = Path { p in
                                 p.move(to: CGPoint(x: x, y: size.height))
                                 p.addLine(to: CGPoint(x: x, y: size.height - height))
                             }
-                            
+
                             let isNearCenter = distanceFromCenter < 30
                             let tickColor = isNearCenter ? Color.blue : (isMajorTick ? Color.primary : Color.secondary)
-                            
+
                             context.stroke(
                                 path,
                                 with: .color(tickColor.opacity(opacity)),
                                 lineWidth: isMajorTick ? 2.5 : 1.5
                             )
-                            
+
                             if isMajorTick {
                                 let tickValue = minValue + Double(i) * step
-                                let text = Text("\(Int(tickValue))")
+                                let text = Text(String(format: "%.\(decimals)f", tickValue))
                                     .font(.system(size: 13, weight: isNearCenter ? .bold : .medium))
                                     .foregroundColor(isNearCenter ? .blue : .primary)
-                                
+
                                 context.draw(
                                     text,
                                     at: CGPoint(x: x, y: size.height - height - 18)

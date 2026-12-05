@@ -61,6 +61,14 @@ func getHealthIndicatorIcon(_ code: String) -> (iconName: String, color: Color) 
         return ("arrow.left.and.right", .green)
     case "hip": // 臀围
         return ("figure", .purple)
+    case "chest_circumference": // 胸围
+        return ("figure.arms.open", .teal)
+    case "head_circumference": // 头围
+        return ("brain.head.profile", .orange)
+    case "thigh_circumference": // 大腿围
+        return ("figure.stand", .indigo)
+    case "calf_circumference": // 小腿围
+        return ("figure.run", .mint)
     case "blood_pressure","systolic","diastolic":
         return ("heart.fill", .red)
     case "pulse_rate": // 心率
@@ -83,7 +91,7 @@ func getHealthIndicatorIcon(_ code: String) -> (iconName: String, color: Color) 
         return ("point.topleft.down.curvedto.point.bottomright.up", .cyan)
     case "vo2max":
         return ("waveform.path.ecg", .indigo)
-    case "body_fat", "fat_percentage":
+    case "body_fat_rate", "body_fat", "fat_percentage":
         return ("percent", .gray)
     case "muscle_mass":
         return ("figure.strengthtraining.functional", .brown)

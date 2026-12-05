@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct HealthCurveManagePlanFormView: View {
+    // BMI 判定标准（按月龄 + 性别）
+    @ObservedObject private var bmiConfig = BMIConfigStore.shared
     @Environment(\.dismiss) private var dismiss
     var height:String
     var weight:String
@@ -320,6 +322,7 @@ struct HealthCurveManagePlanFormView: View {
                     }
                 }
                 .onAppear {
+                    bmiConfig.loadIfNeeded()
                     loadActivityLevel()
                 }
             }.background(Color("background").ignoresSafeArea())
